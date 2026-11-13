@@ -1005,6 +1005,15 @@ body.trade-editing #add h2::after{content:' · редагування';color:var
   }
 }
 
+
+/* v19: synchronized horizontally scrollable equity curves */
+.equity-chart-card .mini-chart .curve-scroll{position:absolute;left:42px;right:8px;top:2px;bottom:10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#548ad1 #1a2737;z-index:2;overscroll-behavior-x:contain}
+.equity-chart-card .mini-chart .curve-scroll::-webkit-scrollbar{height:8px}
+.equity-chart-card .mini-chart .curve-scroll::-webkit-scrollbar-track{background:#1a2737;border-radius:8px}
+.equity-chart-card .mini-chart .curve-scroll::-webkit-scrollbar-thumb{background:#548ad1;border-radius:8px}
+.equity-chart-card .mini-chart .curve-scroll .chart-bars{position:relative;left:auto;right:auto;top:auto;bottom:auto;height:calc(100% - 8px);gap:4px;min-width:100%;}
+.equity-chart-card .mini-chart .curve-scroll .chart-col{flex:1 0 8px;min-width:8px}
+.equity-chart-card .mini-chart .chart-xlabel{bottom:0}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script></head><body>
 <div class="market-art-bg" aria-hidden="true">
   <div class="market-chart-line"></div>
@@ -1504,7 +1513,9 @@ function renderMiniCurve(selector,data,unit){
       :(v>=0?'background:linear-gradient(180deg,#5bd69a 0%,#16a56a 65%,#0f7f50 100%);box-shadow:0 4px 14px rgba(44,190,120,.18);':'background:linear-gradient(180deg,#ff7774 0%,#ef5350 65%,#b93634 100%);box-shadow:0 4px 14px rgba(239,83,80,.18);');
     return `<div class='chart-col'><div class='chart-bar' title='Угода ${i+1}: ${v>=0?'+':''}${unit==='R'?v.toFixed(1):v.toFixed(2)}${unit}' style='position:absolute;bottom:${bottom}%;height:${height}%;${color}'></div></div>`;
   }).join('');
-  el.innerHTML=`<div class='chart-grid'>${grid}</div><div class='chart-y'>${labels}</div><div class='chart-bars'>${bars}</div><div class='chart-xlabel'>угоди →</div>`;
+  el.innerHTML=`<div class='chart-grid'>${grid}</div><div class='chart-y'>${labels}</div><div class='curve-scroll' aria-label='${unit==='R'?'Result curve':'Return curve'} horizontal scroll'><div class='chart-bars' style='width:${Math.max(100,data.length*13)}px'>${bars}</div></div><div class='chart-xlabel'>угоди →</div>`;
+  const sc=el.querySelector('.curve-scroll');
+  if(sc){sc.scrollLeft=sc.scrollWidth;sc.addEventListener('scroll',()=>{if(window.curveSyncLock)return;window.curveSyncLock=true;document.querySelectorAll('.equity-chart-card .curve-scroll').forEach(other=>{if(other!==sc)other.scrollLeft=sc.scrollLeft});window.curveSyncLock=false},{passive:true});}
 }
 renderMiniCurve('#equity',series,'R');
 renderMiniCurve('#incomeCurve',incomeSeries,'%');
@@ -1861,6 +1872,18 @@ function mergeCalendarEvents(primary, extra){
  }
  return out;
 }
+async function fetchCalendarJson(url){
+  const routes=[url,'https://corsproxy.io/?'+encodeURIComponent(url),'https://api.allorigins.win/raw?url='+encodeURIComponent(url)];
+  for(const route of routes){
+    const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),6500);
+    try{const response=await fetch(route,{cache:'no-store',signal:controller.signal,headers:{Accept:'application/json'}});
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      const payload=await response.json();
+      if(payload && typeof payload==='object')return payload;
+    }catch(e){}finally{clearTimeout(timer)}
+  }
+  throw new Error('Calendar feeds unavailable');
+}
 async function loadCalendar(){
  let status=$('#calendarStatus');
  let start=new Date(),end=new Date();
@@ -1872,9 +1895,7 @@ async function loadCalendar(){
  try{
    // Base feed gives the longer 30-day horizon.
    const url=`https://www.financecalendar.com/wp-json/fc/v1/calendar?from=${localISO(start)}&to=${localISO(end)}&limit=500`;
-   const baseReq=fetch(url,{cache:'no-store',headers:{'Accept':'application/json'}}).then(async r=>{
-     if(!r.ok)throw new Error('Finance HTTP '+r.status);
-     const x=await r.json();
+   const baseReq=fetchCalendarJson(url).then(async x=>{
      const arr=Array.isArray(x)?x:(Array.isArray(x.events)?x.events:(Array.isArray(x.data)?x.data:[]));
      return arr.map(e=>({
        date:e.time_utc||e.datetime||e.start||e.date||'',
@@ -1892,10 +1913,8 @@ async function loadCalendar(){
 
    // Forex Factory weekly export fills the gaps in the current trading week:
    // Durable Goods, Core Durable Goods, speeches, PMI, etc.
-   const ffReq=fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json',{cache:'no-store'})
-     .then(async r=>{
-       if(!r.ok)throw new Error('FF HTTP '+r.status);
-       const arr=await r.json();
+   const ffReq=fetchCalendarJson('https://nfs.faireconomy.media/ff_calendar_thisweek.json')
+     .then(async arr=>{
        return (Array.isArray(arr)?arr:[]).map(e=>({
          date:e.date||'', datetime:e.date||'',
          currency:e.country||'', country:e.country||'',
