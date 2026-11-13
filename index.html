@@ -1013,7 +1013,16 @@ body.trade-editing #add h2::after{content:' · редагування';color:var
 .equity-chart-card .mini-chart .curve-scroll::-webkit-scrollbar-thumb{background:#548ad1;border-radius:8px}
 .equity-chart-card .mini-chart .curve-scroll .chart-bars{position:relative;left:auto;right:auto;top:auto;bottom:auto;height:calc(100% - 8px);gap:4px;min-width:100%;}
 .equity-chart-card .mini-chart .curve-scroll .chart-col{flex:1 0 8px;min-width:8px}
-.equity-chart-card .mini-chart .chart-xlabel{bottom:0}
+.equity-chart-card .mini-chart .chart-xlabel{bottom:12px}
+.equity-chart-card .mini-chart .curve-scroll{bottom:22px;scrollbar-width:none;cursor:grab;touch-action:pan-y;user-select:none}
+.equity-chart-card .mini-chart .curve-scroll:active{cursor:grabbing}
+.equity-chart-card .mini-chart .curve-scroll::-webkit-scrollbar{display:none}
+.equity-chart-card .mini-chart .curve-range{position:absolute;left:42px;right:8px;bottom:1px;width:calc(100% - 50px);height:16px;z-index:5;appearance:none;-webkit-appearance:none;background:transparent;cursor:ew-resize;margin:0}
+.equity-chart-card .mini-chart .curve-range::-webkit-slider-runnable-track{height:7px;background:#263b54;border:1px solid #3c6087;border-radius:9px}
+.equity-chart-card .mini-chart .curve-range::-webkit-slider-thumb{-webkit-appearance:none;width:54px;height:13px;background:#65a4ff;border:1px solid #a4cbff;border-radius:7px;margin-top:-4px;box-shadow:0 0 7px #3267a0}
+.equity-chart-card .mini-chart .curve-range::-moz-range-track{height:7px;background:#263b54;border-radius:9px}
+.equity-chart-card .mini-chart .curve-range::-moz-range-thumb{width:54px;height:13px;background:#65a4ff;border-radius:7px}
+
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script></head><body>
 <div class="market-art-bg" aria-hidden="true">
   <div class="market-chart-line"></div>
@@ -1513,9 +1522,21 @@ function renderMiniCurve(selector,data,unit){
       :(v>=0?'background:linear-gradient(180deg,#5bd69a 0%,#16a56a 65%,#0f7f50 100%);box-shadow:0 4px 14px rgba(44,190,120,.18);':'background:linear-gradient(180deg,#ff7774 0%,#ef5350 65%,#b93634 100%);box-shadow:0 4px 14px rgba(239,83,80,.18);');
     return `<div class='chart-col'><div class='chart-bar' title='Угода ${i+1}: ${v>=0?'+':''}${unit==='R'?v.toFixed(1):v.toFixed(2)}${unit}' style='position:absolute;bottom:${bottom}%;height:${height}%;${color}'></div></div>`;
   }).join('');
-  el.innerHTML=`<div class='chart-grid'>${grid}</div><div class='chart-y'>${labels}</div><div class='curve-scroll' aria-label='${unit==='R'?'Result curve':'Return curve'} horizontal scroll'><div class='chart-bars' style='width:${Math.max(100,data.length*13)}px'>${bars}</div></div><div class='chart-xlabel'>угоди →</div>`;
+  el.innerHTML=`<div class='chart-grid'>${grid}</div><div class='chart-y'>${labels}</div><div class='curve-scroll' aria-label='${unit==='R'?'Result curve':'Return curve'} horizontal scroll'><div class='chart-bars' style='width:${Math.max(100,data.length*13)}px'>${bars}</div></div><input class='curve-range' type='range' min='0' max='1000' value='1000' aria-label='Scroll chart horizontally'><div class='chart-xlabel'>угоди →</div>`;
   const sc=el.querySelector('.curve-scroll');
-  if(sc){sc.scrollLeft=sc.scrollWidth;sc.addEventListener('scroll',()=>{if(window.curveSyncLock)return;window.curveSyncLock=true;document.querySelectorAll('.equity-chart-card .curve-scroll').forEach(other=>{if(other!==sc)other.scrollLeft=sc.scrollLeft});window.curveSyncLock=false},{passive:true});}
+  if(sc){
+    const slider=el.querySelector('.curve-range');
+    const sync=(ratio)=>{document.querySelectorAll('.equity-chart-card .curve-scroll').forEach(other=>{other.scrollLeft=Math.max(0,other.scrollWidth-other.clientWidth)*ratio;const r=other.parentElement.querySelector('.curve-range');if(r)r.value=Math.round(ratio*1000)});};
+    const ratio=()=>sc.scrollLeft/Math.max(1,sc.scrollWidth-sc.clientWidth);
+    sc.scrollLeft=sc.scrollWidth;
+    slider.value=1000;
+    slider.addEventListener('input',()=>sync(Number(slider.value)/1000));
+    sc.addEventListener('scroll',()=>{if(window.curveSyncLock)return;window.curveSyncLock=true;sync(ratio());window.curveSyncLock=false},{passive:true});
+    let drag=null;
+    sc.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;drag={x:e.clientX,left:sc.scrollLeft};sc.setPointerCapture(e.pointerId)});
+    sc.addEventListener('pointermove',e=>{if(drag)sc.scrollLeft=drag.left-(e.clientX-drag.x)});
+    sc.addEventListener('pointerup',()=>{drag=null});sc.addEventListener('pointercancel',()=>{drag=null});
+  }
 }
 renderMiniCurve('#equity',series,'R');
 renderMiniCurve('#incomeCurve',incomeSeries,'%');
@@ -1873,7 +1894,7 @@ function mergeCalendarEvents(primary, extra){
  return out;
 }
 async function fetchCalendarJson(url){
-  const routes=[url,'https://corsproxy.io/?'+encodeURIComponent(url),'https://api.allorigins.win/raw?url='+encodeURIComponent(url)];
+  const routes=[url,...(url.includes('ff_calendar_thisweek.json')?['https://cdn.jsdelivr.net/gh/fx-calendar/forex-factory-calendar@main/ff_calendar_thisweek.json']:[]),'https://corsproxy.io/?'+encodeURIComponent(url),'https://api.allorigins.win/raw?url='+encodeURIComponent(url)];
   for(const route of routes){
     const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),6500);
     try{const response=await fetch(route,{cache:'no-store',signal:controller.signal,headers:{Accept:'application/json'}});
@@ -1929,11 +1950,13 @@ async function loadCalendar(){
 
    let [base,ff]=await Promise.all([baseReq,ffReq]);
    calRaw=mergeCalendarEvents(mergeCalendarEvents(base,ff),embeddedMajorEvents());
+   if(calRaw.length){try{localStorage.setItem('tj-calendar-last-good',JSON.stringify({saved:Date.now(),events:calRaw}))}catch(_){}}
 
    // Respect selected period even though FF returns the full current week.
    let from=start.getTime(), to=new Date(end.getFullYear(),end.getMonth(),end.getDate(),23,59,59,999).getTime();
    calRaw=calRaw.filter(e=>{let d=calendarDateObj(calendarEventDate(e));return d && d.getTime()>=from && d.getTime()<=to});
 
+   if(!calRaw.length){try{const cache=JSON.parse(localStorage.getItem('tj-calendar-last-good')||'null');if(cache&&Date.now()-cache.saved<86400000)calRaw=(cache.events||[]).filter(e=>{const d=calendarDateObj(calendarEventDate(e));return d&&d.getTime()>=from&&d.getTime()<=to})}catch(_){}}
    if(!calRaw.length)throw new Error('empty');
    renderCalendar();
    let hasFF=calRaw.some(e=>e.source==='Forex Factory'); let hasEmbedded=calRaw.some(e=>e.source==='Вбудований macro-feed');
@@ -1941,7 +1964,7 @@ async function loadCalendar(){
  }catch(e){
    if(status)status.textContent='Не вдалося завантажити календар.';
    let box=$('#economicCalendar');
-   if(box){box.className='news-empty';box.innerHTML='<b>Календар тимчасово недоступний</b>Натисни «Оновити» трохи пізніше.'}
+   if(box){box.className='news-empty';box.innerHTML=(appLang==='en'?'<b>Calendar feed is unavailable</b>':'<b>Календар тимчасово недоступний</b>')+'<a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:12px;color:#69aaff;text-decoration:underline">'+(appLang==='en'?'Open live Forex Factory calendar ↗':'Відкрити актуальний календар Forex Factory ↗')+'</a>'}
  }
 }
 function initCalendarUI(){
