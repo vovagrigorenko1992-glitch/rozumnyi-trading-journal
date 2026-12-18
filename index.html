@@ -1037,18 +1037,21 @@ body[data-journal-state="loading"] #rows,body[data-journal-state="error"] #rows,
 body[data-journal-state="loading"] #analyticsTables,body[data-journal-state="error"] #analyticsTables,
 body[data-journal-state="loading"] #aiReviewContent,body[data-journal-state="error"] #aiReviewContent{visibility:hidden}
 
-/* v25: calendar widget isolated from the journal; keep the approved card geometry. */
-.mini-calendar-slot .calendar-live-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important}
-.mini-calendar-slot .calendar-live-head .news-cal-title{margin:0!important;min-width:0}
-.calendar-live-actions{flex:0 0 auto}
-.calendar-live-actions button{height:25px;border:1px solid #2d4054;background:#111b26;color:#b7c5d4;border-radius:7px;padding:0 7px;font:inherit;font-size:9px;white-space:nowrap;cursor:pointer}
-.calendar-live-actions button:hover{border-color:#5594e6;color:#edf3fa}
-.calendar-live-frame{flex:1 1 0;min-height:0;min-width:0;position:relative;overflow:hidden;background:#131722}
-.calendar-live-frame iframe{display:block;width:100%;height:100%;border:0}
-.calendar-live-footer{flex:0 0 auto;padding:7px 10px;border-top:1px solid #223244;text-align:center;font-size:10px}
-.calendar-live-footer a{color:#69aaff;text-decoration:none}
-.calendar-live-footer a:hover{text-decoration:underline}
-.mini-calendar-slot .calendar-live-status{white-space:normal!important;line-height:1.35}
+/* Calendar v26 — preserve the compact dashboard table and horizontally scroll values. */
+.dashboard-calendar-col .news-controls{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.dashboard-calendar-col .news-controls select,.dashboard-calendar-col .news-controls button{min-width:0!important;font-size:9px!important}
+.dashboard-calendar-col .news-controls button:disabled{opacity:.55;cursor:wait}
+.dashboard-calendar-col .news-status{white-space:normal!important;overflow-wrap:anywhere;line-height:1.4!important}
+.dashboard-calendar-col .news-table{min-width:calc(100% + 222px)!important;width:calc(100% + 222px)!important}
+.dashboard-calendar-col .news-table th:nth-child(1),.dashboard-calendar-col .news-table td:nth-child(1){width:48px!important}
+.dashboard-calendar-col .news-table th:nth-child(2),.dashboard-calendar-col .news-table td:nth-child(2){width:48px!important}
+.dashboard-calendar-col .news-table th:nth-child(3),.dashboard-calendar-col .news-table td:nth-child(3){width:61px!important}
+.dashboard-calendar-col .news-table th:nth-child(n+5),.dashboard-calendar-col .news-table td:nth-child(n+5){width:74px!important;text-align:right!important}
+.dashboard-calendar-col .news-table th{font-size:9px!important}
+.dashboard-calendar-col .news-table td,.dashboard-calendar-col .news-event{font-size:10px!important;line-height:1.35!important}
+.dashboard-calendar-col .news-table td.calendar-time{white-space:normal!important}
+.dashboard-calendar-col .news-table .currency-pill,.dashboard-calendar-col .news-table .impact{font-size:9px!important}
+.calendar-date{display:block;color:#8094a9;font-size:9px;margin-bottom:2px}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body data-journal-state="loading">
 <div class="market-art-bg" aria-hidden="true">
   <div class="market-chart-line"></div>
@@ -1069,13 +1072,22 @@ body[data-journal-state="loading"] #aiReviewContent,body[data-journal-state="err
 <div id="journalLoadNotice" role="status" aria-live="polite"><span id="journalLoadText">Завантаження журналу…</span><button type="button" class="btn" id="journalRetry" hidden>Повторити</button></div><section id='dash' class='active'><h2>Дашборд</h2><div id='metrics' class='grid'></div><div id='hundredChallenge' class='card challenge-card'></div><div class='dashboard-main'>
   <div class='dashboard-calendar-col'>
     <div class='mini-calendar-slot'><div class='card news-calendar'>
-  <div class='news-cal-head calendar-live-head'>
-    <div class='news-cal-title'><span class='live-dot'></span><b>Економічний календар</b></div>
-    <div class='calendar-live-actions'><button type='button' id='refreshCalendar'>↻ Оновити</button></div>
+  <div class='news-cal-head'>
+    <div class='news-cal-title'><span class='live-dot'></span><b>Економічний календар</b><span class='muted' style='font-size:11px'></span></div>
+    <div class='news-controls'>
+      <select id='calendarRange' class='calendar-range-select' aria-label='Період календаря'>
+        <option value='0'>Сьогодні</option>
+        <option value='1'>Завтра</option>
+        <option value='7' selected>7 днів</option>
+        <option value='30'>30 днів</option>
+      </select>
+      <select id='calCurrency' aria-label='Currency / Валюта'><option value='EUR,USD'>EUR + USD</option><option value='ALL' selected>Усі валюти</option><option value='USD'>USD</option><option value='EUR'>EUR</option><option value='GBP'>GBP</option><option value='JPY'>JPY</option><option value='CHF'>CHF</option><option value='CAD'>CAD</option><option value='AUD'>AUD</option><option value='NZD'>NZD</option><option value='CNY'>CNY</option></select>
+      <select id='calImpact' aria-label='Importance / Важливість'><option value='ALL'>Усі важливості</option><option value='high'>Висока</option><option value='medium'>Середня+</option><option value='low'>Низька</option><option value='holiday'>Свято</option></select>
+      <button type='button' id='refreshCalendar'>↻ Оновити</button>
+    </div>
   </div>
-  <div id='calendarStatus' class='news-status calendar-live-status'>Час подій — за часовим поясом пристрою</div>
-  <div id='economicCalendar' class='calendar-live-frame'><div class='news-empty'><b>Завантажую календар…</b></div></div>
-  <div class='calendar-live-footer'><a href='https://www.tradingview.com/economic-calendar/' target='_blank' rel='noopener noreferrer'>Повний календар TradingView ↗</a></div>
+  <div id='calendarStatus' class='news-status' role='status' aria-live='polite'>Завантажую економічний календар…</div>
+  <div class='news-table-wrap'><div id='economicCalendar' class='news-empty'><b>Завантажую календар…</b>Актуальні макроекономічні події з’являться автоматично.</div></div>
 </div></div>
   </div>
   <div class='dashboard-content-col'>
@@ -1308,7 +1320,7 @@ const UI_EN={
 'Зараховуються лише угоди зі 100% заповненням і скрінами ДО та ПІСЛЯ.':'Only 100% complete trades with BEFORE and AFTER screenshots count.',
 'Економічний календар':'Economic calendar','Крива результату, R':'Result curve, R','Крива дохідності, %':'Return curve, %','Розподіл':'Breakdown','Сесія':'Session','Напрямок':'Direction','Тип входу':'Entry type',
 'Топ-3 поради для тебе!':'Top 3 tips for you!','На основі статистики журналу':'Based on journal statistics',
-'7 днів':'7 days','Усі валюти':'All currencies','Усі важливі':'All impacts','Усі важливості':'All impacts','↻ Оновити':'↻ Refresh','Час подій — за часовим поясом пристрою':'Event times use your device time zone','Завантажую календар…':'Loading calendar…','Повний календар TradingView ↗':'Full TradingView calendar ↗','ЧАС':'TIME','ВАЛЮТА':'CURRENCY','ВПЛИВ':'IMPACT','ПОДІЯ':'EVENT','Середня':'Medium','Висока':'High','Низька':'Low','Весь день':'All day',
+'Сьогодні':'Today','Завтра':'Tomorrow','30 днів':'30 days','Середня+':'Medium+','Свято':'Holiday','7 днів':'7 days','Усі валюти':'All currencies','Усі важливі':'All impacts','Усі важливості':'All impacts','↻ Оновити':'↻ Refresh','ЧАС':'TIME','ВАЛЮТА':'CURRENCY','ВПЛИВ':'IMPACT','ПОДІЯ':'EVENT','Середня':'Medium','Висока':'High','Низька':'Low','Весь день':'All day',
 'Нова угода':'New trade','Редагувати угоду':'Edit trade','Повнота угоди':'Trade completeness','Дата':'Date','Інструмент':'Instrument','Модель входу':'Entry model','Оцінка сетапу':'Setup grade','HTF тренд':'HTF trend','Зняття ліквідності':'Liquidity sweep','Результат':'Result','Ризик %':'Risk %','Ліквідність':'Liquidity','Результат, R':'Result, R','POI (зона інтересу)':'POI (area of interest)','Скрін ДО':'BEFORE screenshot','Скрін ПІСЛЯ':'AFTER screenshot','+ Додати скрін':'+ Add screenshot','Нотатки':'Notes','Зберегти угоду':'Save trade','Зберегти зміни':'Save changes',
 'Імпорт та експорт журналу':'Journal import & export','Експорт журналу':'Export journal','Імпорт журналу':'Import journal',
 'Калькулятор розміру позиції':'Position size calculator',
@@ -1456,7 +1468,7 @@ function applyLanguage(root=document.body){
 }
 function setLanguage(lang){
  appLang=lang==='en'?'en':'uk';localStorage.setItem('tj_language',appLang);
- render();setTimeout(()=>{applyLanguage(document.body);translateCalculatorPage();updateTradeCompletion();renderShotGroup('before');renderShotGroup('after');applyLanguage(document.body)},0);setTimeout(()=>{applyLanguage(document.body);translateCalculatorPage();},800);
+ render();renderCalendar();setTimeout(()=>{applyLanguage(document.body);translateCalculatorPage();updateTradeCompletion();renderShotGroup('before');renderShotGroup('after');applyLanguage(document.body)},0);setTimeout(()=>{applyLanguage(document.body);translateCalculatorPage();},800);
 }
 document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click',()=>setLanguage(b.dataset.lang)));
 
@@ -1684,28 +1696,212 @@ async function deleteTrade(i){
 function closeTradeDetail(){detailRequest++;$('#tradeDetail').classList.remove('open');$('#tradeDetailContent').innerHTML=''}
 $('#tradeDetail').onclick=e=>{if(e.target.id==='tradeDetail')closeTradeDetail()};document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeTradeDetail();closeImageLightbox()}});
 
-// v25 — TradingView live data in a separate cross-origin frame.
-// No public CORS proxies, API keys, static events, or shared journal requests.
-const CALENDAR_WIDGET_URL='https://www.tradingview-widget.com/embed-widget/events/?locale=en';
-function loadCalendar(){
- const box=$('#economicCalendar');if(!box)return;
- const config={colorTheme:'dark',isTransparent:false,locale:'en',countryFilter:'us,eu,gb,jp,ch,ca,au,nz',importanceFilter:'-1,0,1',width:'100%',height:'100%'};
- const frame=document.createElement('iframe');
- frame.id='liveEconomicCalendar';
- frame.title='TradingView Economic Calendar';
- frame.loading='lazy';
- frame.referrerPolicy='no-referrer';
- frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
- frame.src=CALENDAR_WIDGET_URL+'#'+encodeURIComponent(JSON.stringify(config));
- box.replaceChildren(frame);
+function ukEventExplanation(title){
+ const t=String(title||'').toLowerCase();
+ const rules=[
+  [/durable goods orders/,'Замовлення на товари тривалого користування. Показують зміну нових замовлень на товари з довгим строком використання. Сильніше значення від прогнозу часто підтримує валюту.'],
+  [/non.?farm|nfp/,'NFP — зміна зайнятості у США поза сільським господарством. Один із ключових релізів для USD та очікувань щодо політики ФРС.'],
+  [/unemployment rate|рівень безробіття/,'Частка робочої сили без роботи, яка активно її шукає. Важливий індикатор стану ринку праці.'],
+  [/employment change|labour force|зміна зайнятості/,'Показує зміну кількості зайнятих. Сильний ринок праці може впливати на очікування щодо процентних ставок.'],
+  [/consumer price|cpi/,'CPI — ключовий показник споживчої інфляції. Відхилення від прогнозу може суттєво рухати валюту.'],
+  [/pce/,'PCE — показник інфляції, за яким особливо уважно стежить ФРС США.'],
+  [/interest rate decision|policy rate|rate decision|loan prime rate/,'Рішення центрального банку щодо процентної ставки. Зміна ставки або риторики може викликати сильний рух валюти.'],
+  [/monetary policy assessment/,'Оцінка центральним банком інфляції, економіки та майбутньої монетарної політики. Важливі сигнали щодо наступних рішень по ставці.'],
+  [/press conference/,'Пресконференція центрального банку. Коментарі щодо ставок, інфляції та економіки можуть спричинити підвищену волатильність.'],
+  [/ifo business climate/,'Ifo Business Climate — індикатор настроїв німецьких компаній. Важливий випереджальний показник для економіки Німеччини та EUR.'],
+  [/michigan.*sentiment|consumer sentiment/,'Індекс споживчих настроїв показує впевненість домогосподарств у стані економіки та перспективах споживання.'],
+  [/jobless claims|unemployment claims/,'Нові заявки на допомогу з безробіття. Оперативний індикатор стану ринку праці США.'],
+  [/new home sales/,'Продажі нових будинків — показник активності ринку житла та внутрішнього попиту.'],
+  [/pmi/,'PMI — індекс ділової активності. Вище 50 зазвичай означає розширення сектору, нижче 50 — скорочення.'],
+  [/bank holiday|holiday|tse\/jpx hours/,'Неробочий або скорочений торговий день. Ліквідність може бути нижчою, а торгові години — зміненими.'],
+  [/snb/,'Подія Швейцарського національного банку. Рішення та сигнали щодо ставок і валютної політики можуть суттєво впливати на CHF.'],
+  [/riksbank/,'Подія центрального банку Швеції. Найбільше впливає на SEK та очікування щодо шведських ставок.'],
+  [/norges bank/,'Подія центрального банку Норвегії. Рішення та прогнози щодо ставки найбільше впливають на NOK.']
+ ];
+ for(const [re,txt] of rules)if(re.test(t))return txt;
+ return 'Економічна подія, яка може впливати на відповідну валюту. Порівнюй фактичне значення з прогнозом і стеж за реакцією ціни після публікації.';
+}
+
+const CAL_CACHE_KEY='tj-calendar-v26-cache';
+const CAL_FILTER_KEY='tj-calendar-v26-filters';
+const CAL_TTL=15*60*1000;
+const CAL_CURRENCIES=['USD','EUR','GBP','JPY','CHF','CAD','AUD','NZD','CNY'];
+const CAL_COUNTRIES='US,EU,DE,FR,IT,ES,NL,BE,AT,IE,PT,FI,GR,GB,JP,CH,CA,AU,NZ,CN';
+let calRange=7,calInitialized=false,calCache={},calPending=new Map(),calErrors=new Set();
+const calKyivDay=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'});
+const calKyivTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function calDay(value=new Date()){
+ const parts=calKyivDay.formatToParts(new Date(value)),p=Object.fromEntries(parts.map(x=>[x.type,x.value]));
+ return p.year+'-'+p.month+'-'+p.day;
+}
+function calShift(day,n){
+ const d=new Date(day+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);
+}
+function calBounds(range,day=calDay()){
+ return {from:range===1?calShift(day,1):day,end:range===1?calShift(day,1):calShift(day,range===30?29:range===7?6:0)};
+}
+function calFormatVal(v,e){
+ if(v==null||v==='')return '—';
+ if(typeof v!=='number')return String(v);
+ const digits=Number.isInteger(e.digits)?Math.max(0,Math.min(8,e.digits)):undefined;
+ let num=v.toLocaleString('en-US',digits===undefined?{maximumFractionDigits:8}:{minimumFractionDigits:digits,maximumFractionDigits:digits});
+ const suffix=({thousands:'K',millions:'M',billions:'B',trillions:'T'})[e.multiplier]||'';
+ return num+suffix+(e.unit==='percent'?'%':'');
+}
+function calNormalize(e,source){
+ if(!e||typeof e!=='object')return null;
+ const currency=String(e.currency||'').toUpperCase(),title=String(e.name||e.title||'').trim();
+ if(!CAL_CURRENCIES.includes(currency)||!title)return null;
+ const time=typeof e.time==='string'?e.time:(Number.isFinite(e.ts)?new Date(e.ts*1000).toISOString():'');
+ const t=Date.parse(time);if(!Number.isFinite(t))return null;
+ const holiday=e.type==='holiday'||e.impact==='holiday';
+ const mode=holiday?'date':source==='biquote'?(e.timeMode||'tentative'):'exact';
+ const impact=holiday?'holiday':['high','medium','low'].includes(e.importance||e.impact)?(e.importance||e.impact):'none';
+ const day=mode==='exact'?calDay(t):time.slice(0,10);
+ return {id:String(e.id||[currency,title,time].join('|')),day,t,mode,currency,title,impact,
+  actual:calFormatVal(e.actual,e),forecast:calFormatVal(e.forecast,e),previous:calFormatVal(e.previous,e)};
+}
+async function calFetchJson(url,timeout=6500){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
+ try{
+  const response=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-cache'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  return await response.json();
+ }finally{clearTimeout(timer)}
+}
+async function calPrimaryPart(from,to){
+ const q=new URLSearchParams({from:from+'T00:00:00Z',to:to+'T00:00:00Z',countries:CAL_COUNTRIES,limit:'500'});
+ const list=await calFetchJson('https://biquote.io/api/calendar?'+q);
+ if(!Array.isArray(list))throw new Error('Unexpected calendar data');
+ if(list.length>=500){
+  const days=Math.round((Date.parse(to)-Date.parse(from))/86400000);
+  if(days<2)throw new Error('Calendar response truncated');
+  const midpoint=calShift(from,Math.floor(days/2));
+  const parts=await Promise.all([calPrimaryPart(from,midpoint),calPrimaryPart(midpoint,to)]);
+  return parts.flat();
+ }
+ return list;
+}
+function calUnique(list,source){
+ const map=new Map();
+ for(const event of list){const row=calNormalize(event,source);if(row)map.set(row.id,row)}
+ return [...map.values()].sort((a,b)=>a.day.localeCompare(b.day)||a.t-b.t);
+}
+async function calPrimary(day,horizon){
+ // One buffer day covers all Kyiv release times around UTC midnight.
+ const start=calShift(day,-1),end=calShift(day,horizon);
+ const ranges=[];
+ for(let cursor=start;cursor<end;){
+  const next=calShift(cursor,10)<end?calShift(cursor,10):end;
+  ranges.push([cursor,next]);cursor=next;
+ }
+ const list=(await Promise.all(ranges.map(([a,b])=>calPrimaryPart(a,b)))).flat();
+ const rows=calUnique(list,'biquote');
+ if(list.length&&!rows.length)throw new Error('Invalid calendar events');
+ return {day,horizon,saved:Date.now(),source:'biquote',rows,partialToday:false};
+}
+async function calFallback(day,horizon){
+ const data=await calFetchJson('https://showmytrades.com/api/public/calendar/v1?impact=all&days='+horizon);
+ if(!data||!Array.isArray(data.events)||!Number.isFinite(Date.parse(data.from))||!Number.isFinite(Date.parse(data.to)))throw new Error('Unexpected calendar data');
+ const rows=calUnique(data.events,'ShowMyTrades');
+ if(data.events.length&&!rows.length)throw new Error('Invalid calendar events');
+ // The backup starts six hours before now; it may omit earlier releases today.
+ return {day,horizon,saved:Date.now(),source:'ShowMyTrades',rows,partialToday:calDay(data.from)>=day,sourceFrom:data.from};
+}
+function calReadCache(){
+ try{
+  const stored=JSON.parse(localStorage.getItem(CAL_CACHE_KEY)||'{}');
+  for(const n of [7,30]){const e=stored[n];if(e&&Array.isArray(e.rows)&&typeof e.saved==='number'&&e.day===calDay())calCache[n]=e}
+ }catch(_){}
+}
+function calSaveCache(entry){
+ calCache[entry.horizon]=entry;
+ try{localStorage.setItem(CAL_CACHE_KEY,JSON.stringify(calCache))}catch(_){}
+}
+function calEntry(horizon,day=calDay()){
+ const candidates=[calCache[horizon],horizon===7?calCache[30]:null].filter(e=>e&&e.day===day);
+ return candidates.sort((a,b)=>b.saved-a.saved)[0]||null;
+}
+function calHorizon(){return calRange===30?30:7}
+function calSaveFilters(){
+ try{localStorage.setItem(CAL_FILTER_KEY,JSON.stringify({range:calRange,currency:$('#calCurrency').value,impact:$('#calImpact').value}))}catch(_){}
+}
+function calFilterRows(rows,range,currency,impact,day=calDay()){
+ const {from,end}=calBounds(range,day),allowed=currency==='ALL'?null:currency.split(',');
+ return rows.filter(r=>r.day>=from&&r.day<=end&&(!allowed||allowed.includes(r.currency))&&
+ (impact==='ALL'||r.impact===impact||(impact==='medium'&&r.impact==='high'))).sort((a,b)=>a.day.localeCompare(b.day)||a.t-b.t);
+}
+function calText(uk,en){return appLang==='en'?en:uk}
+function calTimeLabel(r){
+ if(r.mode==='date'||r.mode==='notime')return calText('Весь день','All day');
+ if(r.mode!=='exact')return calText('Уточн.','TBD');
+ return calKyivTime.format(new Date(r.t));
+}
+function renderCalendar(){
+ if(!calInitialized)return;
+ const box=$('#economicCalendar'),status=$('#calendarStatus'),btn=$('#refreshCalendar');
+ if(!box||!status)return;
+ const horizon=calHorizon(),day=calDay(),key=day+':'+horizon,entry=calEntry(horizon,day),pending=calPending.has(key),failed=calErrors.has(key);
+ if(btn){btn.disabled=pending;btn.setAttribute('aria-busy',String(pending))}
+ const messages=[];
+ if(entry){
+  messages.push(entry.source,calText('час за Києвом','Kyiv time'));
+  if(entry.partialToday&&calRange!==1)messages.push(calText('сьогодні — часткові дані','today — partial data'));
+  if(failed||Date.now()-entry.saved>=CAL_TTL)messages.push(calText('збережені дані','cached data'));
+  if(pending)messages.push(calText('оновлюється…','refreshing…'));
+  messages.push(calKyivTime.format(new Date(entry.saved)));
+ }else messages.push(pending||!failed?calText('Завантажую економічний календар…','Loading economic calendar…'):calText('Не вдалося завантажити календар. Натисни «Оновити».','Calendar unavailable. Press Refresh.'));
+ status.textContent=messages.join(' · ');status.title=status.textContent;
+ if(!entry){
+  box.className='news-empty';box.innerHTML=failed&&!pending?'<b>'+calText('Календар тимчасово недоступний','Calendar temporarily unavailable')+'</b><a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener noreferrer" style="color:#69aaff">'+calText('Відкрити Forex Factory ↗','Open Forex Factory ↗')+'</a>':'<b>'+calText('Завантажую календар…','Loading calendar…')+'</b>';
+  return;
+ }
+ const rows=calFilterRows(entry.rows,calRange,$('#calCurrency')?.value||'ALL',$('#calImpact')?.value||'ALL',day);
+ if(!rows.length){
+  box.className='news-empty';
+  box.innerHTML='<b>'+calText('Подій за цими фільтрами немає','No events for these filters')+'</b>'+calText('Спробуй іншу валюту, важливість або період.','Try another currency, impact or period.');
+  return;
+ }
+ const heads=calText(['Час','Валюта','Вплив','Подія','Факт','Прогноз','Попереднє'],['Time','Currency','Impact','Event','Actual','Forecast','Previous']);
+ const labels=calText({high:'Висока',medium:'Середня',low:'Низька',holiday:'Свято',none:'—'},{high:'High',medium:'Medium',low:'Low',holiday:'Holiday',none:'—'});
+ box.className='';
+ box.innerHTML='<table class="news-table"><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>{
+  const date=r.day.slice(8,10)+'.'+r.day.slice(5,7);
+  const title=(appLang==='uk'?ukEventExplanation(r.title)+'\n':'')+calText('Факт: ','Actual: ')+r.actual+' · '+calText('Прогноз: ','Forecast: ')+r.forecast+' · '+calText('Попереднє: ','Previous: ')+r.previous;
+  const ic=['high','medium','low'].includes(r.impact)?r.impact:'low';
+  return '<tr><td class="calendar-time">'+((calRange===7||calRange===30)?'<span class="calendar-date">'+esc(date)+'</span>':'')+esc(calTimeLabel(r))+'</td><td><span class="currency-pill">'+esc(r.currency)+'</span></td><td><span class="impact '+ic+'">'+esc(labels[r.impact]||'—')+'</span></td><td class="news-event news-event-help" title="'+esc(title)+'">'+esc(r.title)+'</td>'+[r.actual,r.forecast,r.previous].map(v=>'<td class="news-val">'+esc(v)+'</td>').join('')+'</tr>';
+ }).join('')+'</tbody></table>';
+}
+function loadCalendar(force=false){
+ const horizon=calHorizon(),day=calDay(),key=day+':'+horizon,entry=calEntry(horizon,day);
+ if(calPending.has(key)){renderCalendar();return calPending.get(key)}
+ if(!force&&entry&&Date.now()-entry.saved<CAL_TTL){renderCalendar();return Promise.resolve(entry)}
+ calErrors.delete(key);
+ const promise=(async()=>{
+  try{
+   let result;
+   try{result=await calPrimary(day,horizon)}catch(primaryError){result=await calFallback(day,horizon)}
+   calSaveCache(result);return result;
+  }catch(err){calErrors.add(key);return null}
+  finally{calPending.delete(key);renderCalendar()}
+ })();
+ calPending.set(key,promise);renderCalendar();return promise;
 }
 function initCalendarUI(){
- const refresh=$('#refreshCalendar');
- if(refresh)refresh.onclick=loadCalendar;
- // Delay until the main page has finished loading; the lazy iframe cannot delay
- // the page's load event or the independent Supabase account requests.
- if(document.readyState==='complete')setTimeout(loadCalendar,0);
- else window.addEventListener('load',()=>setTimeout(loadCalendar,0),{once:true});
+ if(calInitialized)return;calInitialized=true;
+ calReadCache();
+ const range=$('#calendarRange'),cur=$('#calCurrency'),impact=$('#calImpact'),btn=$('#refreshCalendar');
+ try{
+  const saved=JSON.parse(localStorage.getItem(CAL_FILTER_KEY)||'{}');
+  if([0,1,7,30].includes(saved.range))calRange=saved.range;
+  if(cur&&[...cur.options].some(o=>o.value===saved.currency))cur.value=saved.currency;
+  if(impact&&[...impact.options].some(o=>o.value===saved.impact))impact.value=saved.impact;
+ }catch(_){}
+ if(range){range.value=String(calRange);range.onchange=()=>{calRange=Number(range.value);calSaveFilters();loadCalendar()}}
+ if(cur)cur.onchange=()=>{calSaveFilters();renderCalendar()};
+ if(impact)impact.onchange=()=>{calSaveFilters();renderCalendar()};
+ if(btn)btn.onclick=()=>loadCalendar(true);
+ loadCalendar();
 }
 document.addEventListener('click',e=>{if(!e.target.closest('.metric'))$$('.metric-popover').forEach(x=>x.classList.remove('open'))});
 function renderAdvice(){let ideas=[];function gs(key){return Object.entries(group(key)).map(([name,a])=>({name,...stats(a)})).filter(x=>x.n>=3)}let sessions=gs('session'),sides=gs('side'),models=gs('model');let bestSession=[...sessions].sort((a,b)=>b.exp-a.exp)[0],worstSession=[...sessions].sort((a,b)=>a.exp-b.exp)[0],bestSide=[...sides].sort((a,b)=>b.exp-a.exp)[0],worstSide=[...sides].sort((a,b)=>a.exp-b.exp)[0],bestModel=[...models].sort((a,b)=>b.exp-a.exp)[0];if(bestSession&&bestSession.exp>0)ideas.push({type:'good',title:`Сильна сесія: ${bestSession.name}`,text:`${bestSession.n} ${appLang==='en'?'trades':'угод'} · ${bestSession.wr.toFixed(1)}% WR · ${bestSession.sum>=0?'+':''}${bestSession.sum.toFixed(1)}R. Тут зараз найвище середнє: ${bestSession.exp.toFixed(2)}R на угоду.`});if(worstSide&&worstSide.exp<=0)ideas.push({type:'bad',title:`Переглянь угоди ${worstSide.name}`,text:`${worstSide.n} ${appLang==='en'?'trades':'угод'} · ${worstSide.sum.toFixed(1)}R · ${worstSide.exp.toFixed(2)}R у середньому. Порівняй контекст цих входів із прибутковими.`});else if(bestSide)ideas.push({type:'good',title:`Сильніший напрямок: ${bestSide.name}`,text:`${bestSide.n} ${appLang==='en'?'trades':'угод'} · ${bestSide.wr.toFixed(1)}% WR · ${bestSide.sum>=0?'+':''}${bestSide.sum.toFixed(1)}R. Відстежуй, чи перевага зберігається на більшій вибірці.`});if(bestModel&&bestModel.exp>0)ideas.push({type:'warn',title:`Придивись до моделі ${bestModel.name}`,text:`${bestModel.n} ${appLang==='en'?'trades':'угод'} · ${bestModel.sum>=0?'+':''}${bestModel.sum.toFixed(1)}R · ${bestModel.exp.toFixed(2)}R у середньому. Перевір, у якому контексті вона працює найкраще.`});if(ideas.length<3&&worstSession)ideas.push({type:'warn',title:`Окремо розбери ${worstSession.name}`,text:`${worstSession.n} ${appLang==='en'?'trades':'угод'} · ${worstSession.wr.toFixed(1)}% WR · ${worstSession.sum>=0?'+':''}${worstSession.sum.toFixed(1)}R. Шукай повторювані причини результату.`});if(ideas.length<3){let s=stats();ideas.push({type:'warn',title:'Продовжуй збирати вибірку',text:`У журналі ${s.n} завершених угод. Не змінюй правила через кілька останніх результатів — дивись на повторювані патерни.`})}let el=$('#traderAdvice');if(el)el.innerHTML=ideas.slice(0,3).map((x,i)=>{let title=appLang==='en'?uiTr(x.title):x.title,text=appLang==='en'?uiTr(x.text):x.text;return `<div class='advice-item ${x.type}'><div class='advice-num'>${i+1}</div><div><div class='advice-title'>${appLang==='en'?uiTr(title):title}</div><div class='advice-text'>${text}</div></div></div>`}).join('')}
