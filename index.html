@@ -1036,6 +1036,19 @@ body[data-journal-state="loading"] #traderAdvice,body[data-journal-state="error"
 body[data-journal-state="loading"] #rows,body[data-journal-state="error"] #rows,
 body[data-journal-state="loading"] #analyticsTables,body[data-journal-state="error"] #analyticsTables,
 body[data-journal-state="loading"] #aiReviewContent,body[data-journal-state="error"] #aiReviewContent{visibility:hidden}
+
+/* v25: calendar widget isolated from the journal; keep the approved card geometry. */
+.mini-calendar-slot .calendar-live-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important}
+.mini-calendar-slot .calendar-live-head .news-cal-title{margin:0!important;min-width:0}
+.calendar-live-actions{flex:0 0 auto}
+.calendar-live-actions button{height:25px;border:1px solid #2d4054;background:#111b26;color:#b7c5d4;border-radius:7px;padding:0 7px;font:inherit;font-size:9px;white-space:nowrap;cursor:pointer}
+.calendar-live-actions button:hover{border-color:#5594e6;color:#edf3fa}
+.calendar-live-frame{flex:1 1 0;min-height:0;min-width:0;position:relative;overflow:hidden;background:#131722}
+.calendar-live-frame iframe{display:block;width:100%;height:100%;border:0}
+.calendar-live-footer{flex:0 0 auto;padding:7px 10px;border-top:1px solid #223244;text-align:center;font-size:10px}
+.calendar-live-footer a{color:#69aaff;text-decoration:none}
+.calendar-live-footer a:hover{text-decoration:underline}
+.mini-calendar-slot .calendar-live-status{white-space:normal!important;line-height:1.35}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body data-journal-state="loading">
 <div class="market-art-bg" aria-hidden="true">
   <div class="market-chart-line"></div>
@@ -1056,22 +1069,13 @@ body[data-journal-state="loading"] #aiReviewContent,body[data-journal-state="err
 <div id="journalLoadNotice" role="status" aria-live="polite"><span id="journalLoadText">Завантаження журналу…</span><button type="button" class="btn" id="journalRetry" hidden>Повторити</button></div><section id='dash' class='active'><h2>Дашборд</h2><div id='metrics' class='grid'></div><div id='hundredChallenge' class='card challenge-card'></div><div class='dashboard-main'>
   <div class='dashboard-calendar-col'>
     <div class='mini-calendar-slot'><div class='card news-calendar'>
-  <div class='news-cal-head'>
-    <div class='news-cal-title'><span class='live-dot'></span><b>Економічний календар</b><span class='muted' style='font-size:11px'></span></div>
-    <div class='news-controls'>
-      <select id='calendarRange' class='calendar-range-select' aria-label='Період календаря'>
-        <option value='0'>Сьогодні</option>
-        <option value='1'>Завтра</option>
-        <option value='7' selected>7 днів</option>
-        <option value='30'>30 днів</option>
-      </select>
-      <select id='calCurrency'><option value='EUR,USD'>EUR + USD</option><option value='ALL' selected>Усі валюти</option><option value='USD'>USD</option><option value='EUR'>EUR</option><option value='GBP'>GBP</option><option value='JPY'>JPY</option><option value='CHF'>CHF</option><option value='CAD'>CAD</option><option value='AUD'>AUD</option><option value='NZD'>NZD</option></select>
-      <select id='calImpact'><option value='ALL'>Усі важливості</option><option value='high'>High</option><option value='medium'>Medium+</option></select>
-      <button type='button' id='refreshCalendar'>↻ Оновити</button>
-    </div>
+  <div class='news-cal-head calendar-live-head'>
+    <div class='news-cal-title'><span class='live-dot'></span><b>Економічний календар</b></div>
+    <div class='calendar-live-actions'><button type='button' id='refreshCalendar'>↻ Оновити</button></div>
   </div>
-  <div id='calendarStatus' class='news-status'>Календар завантажується автоматично · без API key.</div>
-  <div class='news-table-wrap'><div id='economicCalendar' class='news-empty'><b>Завантажую календар…</b>Актуальні макроекономічні події з’являться автоматично.</div></div>
+  <div id='calendarStatus' class='news-status calendar-live-status'>Час подій — за часовим поясом пристрою</div>
+  <div id='economicCalendar' class='calendar-live-frame'><div class='news-empty'><b>Завантажую календар…</b></div></div>
+  <div class='calendar-live-footer'><a href='https://www.tradingview.com/economic-calendar/' target='_blank' rel='noopener noreferrer'>Повний календар TradingView ↗</a></div>
 </div></div>
   </div>
   <div class='dashboard-content-col'>
@@ -1304,7 +1308,7 @@ const UI_EN={
 'Зараховуються лише угоди зі 100% заповненням і скрінами ДО та ПІСЛЯ.':'Only 100% complete trades with BEFORE and AFTER screenshots count.',
 'Економічний календар':'Economic calendar','Крива результату, R':'Result curve, R','Крива дохідності, %':'Return curve, %','Розподіл':'Breakdown','Сесія':'Session','Напрямок':'Direction','Тип входу':'Entry type',
 'Топ-3 поради для тебе!':'Top 3 tips for you!','На основі статистики журналу':'Based on journal statistics',
-'7 днів':'7 days','Усі валюти':'All currencies','Усі важливі':'All impacts','Усі важливості':'All impacts','↻ Оновити':'↻ Refresh','ЧАС':'TIME','ВАЛЮТА':'CURRENCY','ВПЛИВ':'IMPACT','ПОДІЯ':'EVENT','Середня':'Medium','Висока':'High','Низька':'Low','Весь день':'All day',
+'7 днів':'7 days','Усі валюти':'All currencies','Усі важливі':'All impacts','Усі важливості':'All impacts','↻ Оновити':'↻ Refresh','Час подій — за часовим поясом пристрою':'Event times use your device time zone','Завантажую календар…':'Loading calendar…','Повний календар TradingView ↗':'Full TradingView calendar ↗','ЧАС':'TIME','ВАЛЮТА':'CURRENCY','ВПЛИВ':'IMPACT','ПОДІЯ':'EVENT','Середня':'Medium','Висока':'High','Низька':'Low','Весь день':'All day',
 'Нова угода':'New trade','Редагувати угоду':'Edit trade','Повнота угоди':'Trade completeness','Дата':'Date','Інструмент':'Instrument','Модель входу':'Entry model','Оцінка сетапу':'Setup grade','HTF тренд':'HTF trend','Зняття ліквідності':'Liquidity sweep','Результат':'Result','Ризик %':'Risk %','Ліквідність':'Liquidity','Результат, R':'Result, R','POI (зона інтересу)':'POI (area of interest)','Скрін ДО':'BEFORE screenshot','Скрін ПІСЛЯ':'AFTER screenshot','+ Додати скрін':'+ Add screenshot','Нотатки':'Notes','Зберегти угоду':'Save trade','Зберегти зміни':'Save changes',
 'Імпорт та експорт журналу':'Journal import & export','Експорт журналу':'Export journal','Імпорт журналу':'Import journal',
 'Калькулятор розміру позиції':'Position size calculator',
@@ -1680,347 +1684,28 @@ async function deleteTrade(i){
 function closeTradeDetail(){detailRequest++;$('#tradeDetail').classList.remove('open');$('#tradeDetailContent').innerHTML=''}
 $('#tradeDetail').onclick=e=>{if(e.target.id==='tradeDetail')closeTradeDetail()};document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeTradeDetail();closeImageLightbox()}});
 
-const CAL_KEY='tj_calendar_api_v41';
-let calRange=7,calRaw=[];
-function localISO(d){let y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}
-function calConfig(){try{return JSON.parse(localStorage.getItem(CAL_KEY)||'{}')}catch(e){return {}}}
-function impactClass(v){let s=String(v||'').toLowerCase();if(s.includes('high')||s==='3')return'high';if(s.includes('medium')||s.includes('moderate')||s==='2')return'medium';return'low'}
-function currencyFromCountry(c){
- let raw=String(c||'').trim(),x=raw.toLowerCase();
- let map={
- 'united states':'USD','usa':'USD','us':'USD','united states of america':'USD',
- 'euro area':'EUR','eurozone':'EUR','european union':'EUR','germany':'EUR','france':'EUR','italy':'EUR','spain':'EUR','netherlands':'EUR','belgium':'EUR','austria':'EUR','ireland':'EUR','portugal':'EUR','finland':'EUR','greece':'EUR',
- 'united kingdom':'GBP','uk':'GBP','great britain':'GBP',
- 'japan':'JPY','switzerland':'CHF','canada':'CAD','australia':'AUD','new zealand':'NZD',
- 'china':'CNY','sweden':'SEK','norway':'NOK','us':'USD','eu':'EUR','gb':'GBP','jp':'JPY','ch':'CHF','ca':'CAD','au':'AUD','nz':'NZD','de':'EUR','fr':'EUR','it':'EUR','es':'EUR'
- };
- if(map[x])return map[x];
- let upper=raw.toUpperCase();
- if(['USD','EUR','GBP','JPY','CHF','CAD','AUD','NZD','CNY','SEK','NOK'].includes(upper))return upper;
- return ''
-}
-function eventCurrency(e){
- let direct=String(e.currency||e.ccy||e.currencyCode||e.currency_code||'').trim().toUpperCase();
- if(direct)return direct;
- let byCountry=currencyFromCountry(e.country||e.countryName||e.country_code||'');
- if(byCountry)return byCountry;
- let t=String(e.event||e.name||e.title||'').toLowerCase();
- if(/ecb|euro area|eurozone|germany|german|france|french|italy|italian|spain|spanish/.test(t))return'EUR';
- if(/federal reserve|\bfed\b|united states|u\.s\.|nonfarm|nfp|michigan/.test(t))return'USD';
- if(/bank of england|\bboe\b|united kingdom|british/.test(t))return'GBP';
- if(/bank of japan|\bboj\b|japan/.test(t))return'JPY';
- if(/snb|switzerland|swiss/.test(t))return'CHF';
- if(/bank of canada|canada/.test(t))return'CAD';
- if(/rba|australia/.test(t))return'AUD';
- if(/rbnz|new zealand/.test(t))return'NZD';
- return''
-}
-
-
-function ukEventExplanation(title){
- const t=String(title||'').toLowerCase();
- const rules=[
-  [/durable goods orders/,'Замовлення на товари тривалого користування. Показують зміну нових замовлень на товари з довгим строком використання. Сильніше значення від прогнозу часто підтримує валюту.'],
-  [/non.?farm|nfp/,'NFP — зміна зайнятості у США поза сільським господарством. Один із ключових релізів для USD та очікувань щодо політики ФРС.'],
-  [/unemployment rate|рівень безробіття/,'Частка робочої сили без роботи, яка активно її шукає. Важливий індикатор стану ринку праці.'],
-  [/employment change|labour force|зміна зайнятості/,'Показує зміну кількості зайнятих. Сильний ринок праці може впливати на очікування щодо процентних ставок.'],
-  [/consumer price|cpi/,'CPI — ключовий показник споживчої інфляції. Відхилення від прогнозу може суттєво рухати валюту.'],
-  [/pce/,'PCE — показник інфляції, за яким особливо уважно стежить ФРС США.'],
-  [/interest rate decision|policy rate|rate decision|loan prime rate/,'Рішення центрального банку щодо процентної ставки. Зміна ставки або риторики може викликати сильний рух валюти.'],
-  [/monetary policy assessment/,'Оцінка центральним банком інфляції, економіки та майбутньої монетарної політики. Важливі сигнали щодо наступних рішень по ставці.'],
-  [/press conference/,'Пресконференція центрального банку. Коментарі щодо ставок, інфляції та економіки можуть спричинити підвищену волатильність.'],
-  [/ifo business climate/,'Ifo Business Climate — індикатор настроїв німецьких компаній. Важливий випереджальний показник для економіки Німеччини та EUR.'],
-  [/michigan.*sentiment|consumer sentiment/,'Індекс споживчих настроїв показує впевненість домогосподарств у стані економіки та перспективах споживання.'],
-  [/jobless claims|unemployment claims/,'Нові заявки на допомогу з безробіття. Оперативний індикатор стану ринку праці США.'],
-  [/new home sales/,'Продажі нових будинків — показник активності ринку житла та внутрішнього попиту.'],
-  [/pmi/,'PMI — індекс ділової активності. Вище 50 зазвичай означає розширення сектору, нижче 50 — скорочення.'],
-  [/bank holiday|holiday|tse\/jpx hours/,'Неробочий або скорочений торговий день. Ліквідність може бути нижчою, а торгові години — зміненими.'],
-  [/snb/,'Подія Швейцарського національного банку. Рішення та сигнали щодо ставок і валютної політики можуть суттєво впливати на CHF.'],
-  [/riksbank/,'Подія центрального банку Швеції. Найбільше впливає на SEK та очікування щодо шведських ставок.'],
-  [/norges bank/,'Подія центрального банку Норвегії. Рішення та прогнози щодо ставки найбільше впливають на NOK.']
- ];
- for(const [re,txt] of rules)if(re.test(t))return txt;
- return 'Економічна подія, яка може впливати на відповідну валюту. Порівнюй фактичне значення з прогнозом і стеж за реакцією ціни після публікації.';
-}
-
-function ukEventTitle(title){
- let s=String(title||'—');
- const exact={
-  'Durable Goods Orders m/m':'Замовлення на товари тривалого користування м/м',
-  'Core Durable Goods Orders m/m':'Базові замовлення на товари тривалого користування м/м',
-
-  'Bank Holiday':'Банківський вихідний',
-  'Federal Reserve Interest Rate Decision':'Рішення ФРС щодо процентної ставки',
-  'ECB Interest Rate Decision':'Рішення ЄЦБ щодо процентної ставки',
-  'BoE Interest Rate Decision':'Рішення Банку Англії щодо процентної ставки',
-  'BoJ Interest Rate Decision':'Рішення Банку Японії щодо процентної ставки',
-  'SNB Interest Rate Decision':'Рішення НБ Швейцарії щодо процентної ставки',
-  'RBA Interest Rate Decision':'Рішення РБ Австралії щодо процентної ставки',
-  'BoC Interest Rate Decision':'Рішення Банку Канади щодо процентної ставки',
-  'Non Farm Payrolls':'Зайнятість поза с/г сектором США (NFP)',
-  'Nonfarm Payrolls':'Зайнятість поза с/г сектором США (NFP)',
-  'Unemployment Rate':'Рівень безробіття',
-  'Consumer Price Index (CPI)':'Індекс споживчих цін (CPI)',
-  'Core Consumer Price Index (CPI)':'Базовий CPI',
-  'Gross Domestic Product (GDP)':'Валовий внутрішній продукт (ВВП)',
-  'Retail Sales':'Роздрібні продажі',
-  'Initial Jobless Claims':'Первинні заявки на допомогу з безробіття',
-  'Consumer Confidence':'Споживча довіра',
-
-  'PBoC Loan Prime Rate':'Ключова кредитна ставка НБ Китаю (LPR)',
-  'PBoC Interest Rate Decision':'Рішення НБ Китаю щодо процентної ставки',
-  'Federal Reserve Interest Rate Decision':'Рішення ФРС щодо процентної ставки',
-  'ECB Interest Rate Decision':'Рішення ЄЦБ щодо процентної ставки',
-  'BoE Interest Rate Decision':'Рішення Банку Англії щодо процентної ставки',
-  'BoJ Interest Rate Decision':'Рішення Банку Японії щодо процентної ставки',
-  'Non Farm Payrolls':'Зміна зайнятості поза с/г сектором США (NFP)',
-  'Nonfarm Payrolls':'Зміна зайнятості поза с/г сектором США (NFP)',
-  'Unemployment Rate':'Рівень безробіття',
-  'Consumer Price Index (CPI)':'Індекс споживчих цін (CPI)',
-  'Core Consumer Price Index (CPI)':'Базовий індекс споживчих цін (Core CPI)',
-  'Gross Domestic Product (GDP)':'Валовий внутрішній продукт (ВВП)',
-  'Retail Sales':'Роздрібні продажі',
-  'Initial Jobless Claims':'Первинні заявки на допомогу з безробіття',
-  'Existing Home Sales':'Продажі житла на вторинному ринку',
-  'New Home Sales':'Продажі нових будинків',
-  'Consumer Confidence':'Індекс споживчої довіри',
-  'Manufacturing PMI':'PMI у виробничому секторі',
-  'Services PMI':'PMI у секторі послуг'
- };
- if(exact[s])return exact[s];
- let rules=[
-  [/FOMC Member (.+) Speaks/i,'Виступ члена FOMC $1'],
-  [/ECB President (.+) Speaks/i,'Виступ президента ЄЦБ $1'],
-  [/ECB Member (.+) Speaks/i,'Виступ представника ЄЦБ $1'],
-  [/Fed Chair (.+) Speaks/i,'Виступ голови ФРС $1'],
-  [/Fed (.+) Speaks/i,'Виступ представника ФРС $1'],
-  [/BOE Gov (.+) Speaks/i,'Виступ голови Банку Англії $1'],
-  [/BOC Gov (.+) Speaks/i,'Виступ голови Банку Канади $1'],
-  [/RBA Gov (.+) Speaks/i,'Виступ голови РБ Австралії $1'],
-  [/Interest Rate Decision/i,'Рішення щодо процентної ставки'],
-  [/Interest Rate/i,'Процентна ставка'],
-  [/Inflation Rate/i,'Рівень інфляції'],
-  [/Core Inflation/i,'Базова інфляція'],
-  [/Consumer Price Index|CPI/i,'Індекс споживчих цін (CPI)'],
-  [/Producer Price Index|PPI/i,'Індекс цін виробників (PPI)'],
-  [/Nonfarm Payrolls|Non Farm Payrolls/i,'Зайнятість поза с/г сектором США (NFP)'],
-  [/Unemployment Rate/i,'Рівень безробіття'],
-  [/Employment Change/i,'Зміна зайнятості'],
-  [/Jobless Claims/i,'Заявки на допомогу з безробіття'],
-  [/Retail Sales/i,'Роздрібні продажі'],
-  [/GDP/i,'ВВП'],
-  [/Trade Balance/i,'Торговельний баланс'],
-  [/Consumer Confidence/i,'Споживча довіра'],
-  [/Manufacturing PMI/i,'Виробничий PMI'],
-  [/Services PMI/i,'PMI сфери послуг'],
-  [/Composite PMI/i,'Композитний PMI'],
-  [/New Home Sales/i,'Продажі нових будинків'],
-  [/Existing Home Sales/i,'Продажі житла на вторинному ринку'],
-  [/Building Permits/i,'Дозволи на будівництво'],
-  [/Durable Goods Orders/i,'Замовлення на товари тривалого користування'],
-
-  [/Is the Stock Market Open on (.+)\?/i,'Чи працює фондовий ринок у $1?'],
-  [/Stock Market Holiday/i,'Вихідний на фондовому ринку'],
-  [/Interest Rate Decision/i,'Рішення щодо процентної ставки'],
-  [/Interest Rate/i,'Процентна ставка'],
-  [/Inflation Rate/i,'Рівень інфляції'],
-  [/Core Inflation/i,'Базова інфляція'],
-  [/Consumer Price Index/i,'Індекс споживчих цін'],
-  [/Producer Price Index/i,'Індекс цін виробників'],
-  [/Unemployment Rate/i,'Рівень безробіття'],
-  [/Employment Change/i,'Зміна зайнятості'],
-  [/Jobless Claims/i,'Заявки на допомогу з безробіття'],
-  [/Retail Sales/i,'Роздрібні продажі'],
-  [/Industrial Production/i,'Промислове виробництво'],
-  [/GDP/i,'ВВП'],
-  [/Trade Balance/i,'Торговельний баланс'],
-  [/Consumer Confidence/i,'Споживча довіра'],
-  [/Manufacturing PMI/i,'Виробничий PMI'],
-  [/Services PMI/i,'PMI сектору послуг'],
-  [/Composite PMI/i,'Композитний PMI'],
-  [/Building Permits/i,'Дозволи на будівництво'],
-  [/Housing Starts/i,'Початок будівництва житла'],
-  [/Existing Home Sales/i,'Продажі житла на вторинному ринку'],
-  [/New Home Sales/i,'Продажі нових будинків'],
-  [/Durable Goods Orders/i,'Замовлення на товари тривалого користування']
- ];
- for(let [re,to] of rules)if(re.test(s))return s.replace(re,to);
- return s;
-}
-
-
-function calendarEventDate(e){
- let epoch=e.rawTimestamp||'';
- if(epoch!=='' && /^\d{10,13}$/.test(String(epoch))){
-   let n=Number(epoch); if(String(epoch).length===10)n*=1000;
-   return new Date(n).toISOString();
- }
- let dt=e.sourceDateTime||e.datetime||e.timestamp||e.start||'';
- if(dt && (/T\d{1,2}:\d{2}/.test(String(dt))||/\s\d{1,2}:\d{2}/.test(String(dt)))) return dt;
- let day=e.eventDate||e.date||'';
- let tm=e.eventTime||e.time||'';
- if(day&&tm){
-   let t=String(tm).trim();
-   if(/^\d{1,2}:\d{2}/.test(t)) return String(day).slice(0,10)+'T'+t;
-   if(/^\d{1,2}:\d{2}\s*(AM|PM)$/i.test(t)){
-     let m=t.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i),h=+m[1],mi=m[2],ap=m[3].toUpperCase();
-     if(ap==='PM'&&h<12)h+=12;if(ap==='AM'&&h===12)h=0;
-     return String(day).slice(0,10)+'T'+String(h).padStart(2,'0')+':'+mi;
-   }
- }
- return dt||day||'';
-}
-function calendarHasRealTime(v){
- const s=String(v||'').trim();
- return /T\d{1,2}:\d{2}/.test(s)||/\s\d{1,2}:\d{2}/.test(s);
-}
-function calendarDateObj(v){
- if(v instanceof Date)return v;
- let s=String(v||'').trim();
- if(!s)return null;
- // TradingView sometimes formats UTC as "YYYY-MM-DD THH:mm:ss.sss Z".
- s=s.replace(/\sT/,'T').replace(/\sZ$/,'Z');
- // Explicit offsets/Z are respected. A feed timestamp without an offset is
- // normalized as UTC before conversion to Europe/Kyiv.
- if (/^\d{4}-\d{2}-\d{2}T\d{1,2}:\d{2}/.test(s) && !/(Z|[+-]\d{2}:?\d{2})$/i.test(s)) s+='Z';
- let d=new Date(s);
- return isNaN(d)?null:d;
-}
-
-function kyivEventTime(value){
- const d=calendarDateObj(value);
- if(!d||!calendarHasRealTime(value))return '—';
- return d.toLocaleTimeString('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',hour12:false});
-}
-function kyivEventDate(value){
- const d=calendarDateObj(value);
- if(!d)return '';
- return d.toLocaleDateString('uk-UA',{timeZone:'Europe/Kyiv',day:'2-digit',month:'2-digit'});
-}
-
-function renderCalendar(){
- let cur=$('#calCurrency')?.value||'EUR,USD',imp=$('#calImpact')?.value||'ALL',allowed=cur==='ALL'?null:cur.split(',');
- let rows=calRaw.filter(e=>{let cc=eventCurrency(e);let ic=impactClass(e.impact||e.importance);return(!allowed||allowed.includes(cc))&&(imp==='ALL'||ic==='high'||(imp==='medium'&&ic==='medium'))}).sort((a,b)=>(calendarDateObj(calendarEventDate(a))||0)-(calendarDateObj(calendarEventDate(b))||0));
- let box=$('#economicCalendar');if(!box)return;
- if(!rows.length){box.className='news-empty';box.innerHTML=appLang==='en'?'<b>No events for these filters</b>Try another currency, impact or period.':'<b>Подій за цими фільтрами немає</b>Спробуй іншу валюту, важливість або період.';return}
- const ch=appLang==='en'?['TIME','CURRENCY','IMPACT','EVENT','ACTUAL','FORECAST','PREVIOUS']:['Час','Валюта','Вплив','Подія','Факт','Прогноз','Попереднє'];
- box.className='';box.innerHTML=`<table class='news-table'><thead><tr>${ch.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(e=>{let raw=calendarEventDate(e),d=calendarDateObj(raw),time=e.allDay?(appLang==='en'?'All day':'Весь день'):kyivEventTime(raw),day=kyivEventDate(raw),cc=eventCurrency(e),ic=impactClass(e.impact||e.importance),impactLabel=appLang==='en'?(ic==='high'?'High':ic==='medium'?'Medium':'Low'):(ic==='high'?'Висока':ic==='medium'?'Середня':'Низька');return `<tr><td>${(calRange===7||calRange===30)?`<span style="display:block;color:#73879b;font-size:7px">${day}</span>`:''}${time}</td><td><span class='currency-pill'>${cc||'—'}</span></td><td><span class='impact ${ic}'>${impactLabel}</span></td><td class='news-event news-event-help' title="${esc(ukEventExplanation(e.event||e.name||'—'))}">${esc(e.event||e.name||'—')}</td><td class='news-val'>${e.actual??'—'}</td><td class='news-val'>${e.estimate??e.consensus??e.forecast??'—'}</td><td class='news-val'>${e.previous??'—'}</td></tr>`}).join('')}</tbody></table>`}
-
-const EMBEDDED_MAJOR_CALENDAR=[{"title": "Core Durable Goods Orders m/m", "country": "USD", "date": "2026-09-25T08:30:00-04:00", "impact": "High", "forecast": "0.5%", "previous": "0.4%"}, {"title": "Durable Goods Orders m/m", "country": "USD", "date": "2026-09-25T08:30:00-04:00", "impact": "High", "forecast": "-0.3%", "previous": "1.1%"}, {"title": "Revised UoM Consumer Sentiment", "country": "USD", "date": "2026-09-25T10:00:00-04:00", "impact": "Medium", "forecast": "47.5", "previous": "47.8"}, {"title": "Revised UoM Inflation Expectations", "country": "USD", "date": "2026-09-25T10:00:00-04:00", "impact": "Medium", "forecast": "", "previous": "4.6%"}, {"title": "SNB Monetary Policy Assessment", "country": "CHF", "date": "2026-09-24T03:30:00-04:00", "impact": "High", "forecast": "", "previous": ""}, {"title": "SNB Policy Rate", "country": "CHF", "date": "2026-09-24T03:30:00-04:00", "impact": "High", "forecast": "0.00%", "previous": "0.00%"}, {"title": "SNB Press Conference", "country": "CHF", "date": "2026-09-24T04:00:00-04:00", "impact": "High", "forecast": "", "previous": ""}, {"title": "Employment Change", "country": "AUD", "date": "2026-09-23T21:30:00-04:00", "impact": "High", "forecast": "20.9K", "previous": "-15.8K"}, {"title": "Unemployment Rate", "country": "AUD", "date": "2026-09-23T21:30:00-04:00", "impact": "High", "forecast": "4.5%", "previous": "4.5%"}, {"title": "BOE Gov Bailey Speaks", "country": "GBP", "date": "2026-09-25T05:15:00-04:00", "impact": "High", "forecast": "", "previous": ""}];
-function embeddedMajorEvents(){
- return EMBEDDED_MAJOR_CALENDAR.map(e=>({
-   date:e.date,datetime:e.date,currency:e.country,country:e.country,
-   impact:e.impact,importance:e.impact,event:e.title,name:e.title,
-   actual:e.actual??'—',forecast:e.forecast??'—',estimate:e.forecast??'—',
-   previous:e.previous??'—',allDay:false,source:'Вбудований macro-feed'
- }));
-}
-
-function majorMacroImpact(title, impact){
- let t=String(title||'').toLowerCase();
- //  safety override for the macro releases that traders
- // normally treat as major market-moving events.
- if(/durable goods orders m\/m|core durable goods orders m\/m|non.?farm|nfp|cpi|core cpi|pce price|core pce|fomc.*rate|federal funds rate|interest rate decision|gdp q\/q|unemployment rate/.test(t)) return 'High';
- return impact||'Low';
-}
-function mergeCalendarEvents(primary, extra){
- let out=[...primary];
- for(const e of extra){
-   let td=calendarDateObj(calendarEventDate(e));
-   let keyTitle=String(e.event||e.name||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-   let dup=out.some(x=>{
-     let xd=calendarDateObj(calendarEventDate(x));
-     let xt=String(x.event||x.name||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-     return eventCurrency(x)===eventCurrency(e) && xt===keyTitle && xd && td && Math.abs(xd-td)<10*60*1000;
-   });
-   if(!dup)out.push(e);
- }
- return out;
-}
-async function fetchCalendarJson(url){
-  const routes=[url,...(url.includes('ff_calendar_thisweek.json')?['https://cdn.jsdelivr.net/gh/fx-calendar/forex-factory-calendar@main/ff_calendar_thisweek.json']:[]),'https://corsproxy.io/?'+encodeURIComponent(url),'https://api.allorigins.win/raw?url='+encodeURIComponent(url)];
-  for(const route of routes){
-    const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),6500);
-    try{const response=await fetch(route,{cache:'no-store',signal:controller.signal,headers:{Accept:'application/json'}});
-      if(!response.ok)throw new Error('HTTP '+response.status);
-      const payload=await response.json();
-      if(payload && typeof payload==='object')return payload;
-    }catch(e){}finally{clearTimeout(timer)}
-  }
-  throw new Error('Calendar feeds unavailable');
-}
-async function loadCalendar(){
- let status=$('#calendarStatus');
- let start=new Date(),end=new Date();
- if(calRange===1){start.setDate(start.getDate()+1);end=new Date(start)}
- else if(calRange===7)end.setDate(end.getDate()+7);
- else if(calRange===30)end.setDate(end.getDate()+30);
-
- if(status)status.textContent='Оновлюю економічний календар…';
- try{
-   // Base feed gives the longer 30-day horizon.
-   const url=`https://www.financecalendar.com/wp-json/fc/v1/calendar?from=${localISO(start)}&to=${localISO(end)}&limit=500`;
-   const baseReq=fetchCalendarJson(url).then(async x=>{
-     const arr=Array.isArray(x)?x:(Array.isArray(x.events)?x.events:(Array.isArray(x.data)?x.data:[]));
-     return arr.map(e=>({
-       date:e.time_utc||e.datetime||e.start||e.date||'',
-       datetime:e.time_utc||e.datetime||e.start||e.date||'',
-       eventDate:e.date||'', eventTime:e.time_utc||e.time_et||'',
-       currency:e.currency||e.ccy||'', country:e.country||e.countryName||e.country_code||'',
-       impact:majorMacroImpact(e.name||e.title||e.event||e.release,e.impact||e.importance||e.severity||'low'),
-       importance:majorMacroImpact(e.name||e.title||e.event||e.release,e.impact||e.importance||e.severity||'low'),
-       event:e.name||e.title||e.event||e.release||'—', name:e.name||e.title||e.event||e.release||'—',
-       actual:e.actual??'—', forecast:e.consensus??e.forecast??'—',
-       estimate:e.consensus??e.forecast??'—', previous:e.prior??e.previous??'—',
-       allDay:!!e.all_day, source:'Finance Calendar'
-     }));
-   }).catch(()=>[]);
-
-   // Forex Factory weekly export fills the gaps in the current trading week:
-   // Durable Goods, Core Durable Goods, speeches, PMI, etc.
-   const ffReq=fetchCalendarJson('https://nfs.faireconomy.media/ff_calendar_thisweek.json')
-     .then(async arr=>{
-       return (Array.isArray(arr)?arr:[]).map(e=>({
-         date:e.date||'', datetime:e.date||'',
-         currency:e.country||'', country:e.country||'',
-         impact:majorMacroImpact(e.title,e.impact),
-         importance:majorMacroImpact(e.title,e.impact),
-         event:e.title||'—', name:e.title||'—',
-         actual:e.actual??'—', forecast:e.forecast??'—', estimate:e.forecast??'—',
-         previous:e.previous??'—', allDay:String(e.impact||'').toLowerCase()==='holiday',
-         source:'Forex Factory'
-       }));
-     }).catch(()=>[]);
-
-   let [base,ff]=await Promise.all([baseReq,ffReq]);
-   calRaw=mergeCalendarEvents(mergeCalendarEvents(base,ff),embeddedMajorEvents());
-   if(calRaw.length){try{localStorage.setItem('tj-calendar-last-good',JSON.stringify({saved:Date.now(),events:calRaw}))}catch(_){}}
-
-   // Respect selected period even though FF returns the full current week.
-   let from=start.getTime(), to=new Date(end.getFullYear(),end.getMonth(),end.getDate(),23,59,59,999).getTime();
-   calRaw=calRaw.filter(e=>{let d=calendarDateObj(calendarEventDate(e));return d && d.getTime()>=from && d.getTime()<=to});
-
-   if(!calRaw.length){try{const cache=JSON.parse(localStorage.getItem('tj-calendar-last-good')||'null');if(cache&&Date.now()-cache.saved<86400000)calRaw=(cache.events||[]).filter(e=>{const d=calendarDateObj(calendarEventDate(e));return d&&d.getTime()>=from&&d.getTime()<=to})}catch(_){}}
-   if(!calRaw.length)throw new Error('empty');
-   renderCalendar();
-   let hasFF=calRaw.some(e=>e.source==='Forex Factory'); let hasEmbedded=calRaw.some(e=>e.source==='Вбудований macro-feed');
-   if(status)status.textContent=`${hasFF?'Finance Calendar + Forex Factory':(hasEmbedded?'Finance Calendar + Macro':'Finance Calendar')} · ${new Date().toLocaleTimeString('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',hour12:false})} · ${appLang==='en'?'release time in Kyiv':'час виходу за Києвом'}`;
- }catch(e){
-   if(status)status.textContent='Не вдалося завантажити календар.';
-   let box=$('#economicCalendar');
-   if(box){box.className='news-empty';box.innerHTML=(appLang==='en'?'<b>Calendar feed is unavailable</b>':'<b>Календар тимчасово недоступний</b>')+'<a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:12px;color:#69aaff;text-decoration:underline">'+(appLang==='en'?'Open live Forex Factory calendar ↗':'Відкрити актуальний календар Forex Factory ↗')+'</a>'}
- }
+// v25 — TradingView live data in a separate cross-origin frame.
+// No public CORS proxies, API keys, static events, or shared journal requests.
+const CALENDAR_WIDGET_URL='https://www.tradingview-widget.com/embed-widget/events/?locale=en';
+function loadCalendar(){
+ const box=$('#economicCalendar');if(!box)return;
+ const config={colorTheme:'dark',isTransparent:false,locale:'en',countryFilter:'us,eu,gb,jp,ch,ca,au,nz',importanceFilter:'-1,0,1',width:'100%',height:'100%'};
+ const frame=document.createElement('iframe');
+ frame.id='liveEconomicCalendar';
+ frame.title='TradingView Economic Calendar';
+ frame.loading='lazy';
+ frame.referrerPolicy='no-referrer';
+ frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+ frame.src=CALENDAR_WIDGET_URL+'#'+encodeURIComponent(JSON.stringify(config));
+ box.replaceChildren(frame);
 }
 function initCalendarUI(){
- let rangeSel=$('#calendarRange');
- if(rangeSel){
-   rangeSel.value=String(calRange);
-   rangeSel.onchange=()=>{calRange=Number(rangeSel.value);loadCalendar()};
- }
- if($('#calCurrency'))$('#calCurrency').onchange=renderCalendar;
- if($('#calImpact'))$('#calImpact').onchange=renderCalendar;
- if($('#refreshCalendar'))$('#refreshCalendar').onclick=loadCalendar;
- loadCalendar()
+ const refresh=$('#refreshCalendar');
+ if(refresh)refresh.onclick=loadCalendar;
+ // Delay until the main page has finished loading; the lazy iframe cannot delay
+ // the page's load event or the independent Supabase account requests.
+ if(document.readyState==='complete')setTimeout(loadCalendar,0);
+ else window.addEventListener('load',()=>setTimeout(loadCalendar,0),{once:true});
 }
 document.addEventListener('click',e=>{if(!e.target.closest('.metric'))$$('.metric-popover').forEach(x=>x.classList.remove('open'))});
 function renderAdvice(){let ideas=[];function gs(key){return Object.entries(group(key)).map(([name,a])=>({name,...stats(a)})).filter(x=>x.n>=3)}let sessions=gs('session'),sides=gs('side'),models=gs('model');let bestSession=[...sessions].sort((a,b)=>b.exp-a.exp)[0],worstSession=[...sessions].sort((a,b)=>a.exp-b.exp)[0],bestSide=[...sides].sort((a,b)=>b.exp-a.exp)[0],worstSide=[...sides].sort((a,b)=>a.exp-b.exp)[0],bestModel=[...models].sort((a,b)=>b.exp-a.exp)[0];if(bestSession&&bestSession.exp>0)ideas.push({type:'good',title:`Сильна сесія: ${bestSession.name}`,text:`${bestSession.n} ${appLang==='en'?'trades':'угод'} · ${bestSession.wr.toFixed(1)}% WR · ${bestSession.sum>=0?'+':''}${bestSession.sum.toFixed(1)}R. Тут зараз найвище середнє: ${bestSession.exp.toFixed(2)}R на угоду.`});if(worstSide&&worstSide.exp<=0)ideas.push({type:'bad',title:`Переглянь угоди ${worstSide.name}`,text:`${worstSide.n} ${appLang==='en'?'trades':'угод'} · ${worstSide.sum.toFixed(1)}R · ${worstSide.exp.toFixed(2)}R у середньому. Порівняй контекст цих входів із прибутковими.`});else if(bestSide)ideas.push({type:'good',title:`Сильніший напрямок: ${bestSide.name}`,text:`${bestSide.n} ${appLang==='en'?'trades':'угод'} · ${bestSide.wr.toFixed(1)}% WR · ${bestSide.sum>=0?'+':''}${bestSide.sum.toFixed(1)}R. Відстежуй, чи перевага зберігається на більшій вибірці.`});if(bestModel&&bestModel.exp>0)ideas.push({type:'warn',title:`Придивись до моделі ${bestModel.name}`,text:`${bestModel.n} ${appLang==='en'?'trades':'угод'} · ${bestModel.sum>=0?'+':''}${bestModel.sum.toFixed(1)}R · ${bestModel.exp.toFixed(2)}R у середньому. Перевір, у якому контексті вона працює найкраще.`});if(ideas.length<3&&worstSession)ideas.push({type:'warn',title:`Окремо розбери ${worstSession.name}`,text:`${worstSession.n} ${appLang==='en'?'trades':'угод'} · ${worstSession.wr.toFixed(1)}% WR · ${worstSession.sum>=0?'+':''}${worstSession.sum.toFixed(1)}R. Шукай повторювані причини результату.`});if(ideas.length<3){let s=stats();ideas.push({type:'warn',title:'Продовжуй збирати вибірку',text:`У журналі ${s.n} завершених угод. Не змінюй правила через кілька останніх результатів — дивись на повторювані патерни.`})}let el=$('#traderAdvice');if(el)el.innerHTML=ideas.slice(0,3).map((x,i)=>{let title=appLang==='en'?uiTr(x.title):x.title,text=appLang==='en'?uiTr(x.text):x.text;return `<div class='advice-item ${x.type}'><div class='advice-num'>${i+1}</div><div><div class='advice-title'>${appLang==='en'?uiTr(title):title}</div><div class='advice-text'>${text}</div></div></div>`}).join('')}
