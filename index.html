@@ -1980,7 +1980,7 @@ $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.cla
 const INST_KEY='tj_instruments_v31';
 let instruments=[];
 function loadInstruments(){try{instruments=JSON.parse(localStorage.getItem(INST_KEY)||'[]')}catch(e){instruments=[]}let fromTrades=trades.map(t=>String(t.pair||'').trim().toUpperCase()).filter(Boolean);instruments=[...new Set(['EURUSD',...instruments,...fromTrades])];saveInstruments();renderInstrumentSelect()}
-function saveInstruments(){localStorage.setItem(INST_KEY,JSON.stringify(instruments))}
+function saveInstruments(){try{localStorage.setItem(INST_KEY,JSON.stringify(instruments))}catch(e){console.warn("Preference cache skipped",e)}}
 function renderInstrumentSelect(selected){let s=$('#pairSelect');if(!s)return;let cur=selected||s.value||'EURUSD';s.innerHTML=instruments.map(x=>`<option value='${esc(x)}'>${esc(x)}</option>`).join('');if(instruments.includes(cur))s.value=cur}
 function renderInstrumentManager(){let box=$('#instrumentList');box.innerHTML=instruments.map((x,i)=>`<div class='instrument-row'><input value='${esc(x)}' data-inst-index='${i}'><button type='button' class='save-inst' data-inst-index='${i}'>Зберегти</button><button type='button' class='delete-inst' data-inst-index='${i}'>Видалити</button></div>`).join('');$$('.save-inst').forEach(b=>b.onclick=()=>{let i=+b.dataset.instIndex,v=box.querySelector(`input[data-inst-index="${i}"]`).value.trim().toUpperCase();if(!v)return;if(instruments.some((x,j)=>x===v&&j!==i)){alert('Такий інструмент вже є.');return}instruments[i]=v;saveInstruments();renderInstrumentSelect(v);renderInstrumentManager()});$$('.delete-inst').forEach(b=>b.onclick=()=>{let i=+b.dataset.instIndex;if(instruments.length===1)return;instruments.splice(i,1);saveInstruments();renderInstrumentSelect();renderInstrumentManager()})}
 function openInstrumentManager(){renderInstrumentManager();$('#instrumentModal').classList.add('open');setTimeout(()=>$('#newInstrument').focus(),0)}
@@ -1997,7 +1997,7 @@ function loadEntryModels(){
   entryModels=[...new Set(entryModels.map(x=>String(x||'').trim()).filter(Boolean))];
   saveEntryModels();renderModelSelect();
 }
-function saveEntryModels(){localStorage.setItem(MODEL_KEY,JSON.stringify(entryModels))}
+function saveEntryModels(){try{localStorage.setItem(MODEL_KEY,JSON.stringify(entryModels))}catch(e){console.warn("Preference cache skipped",e)}}
 function renderModelSelect(selected){
   const s=$('#modelSelect');if(!s)return;
   const cur=selected||s.value||entryModels[0]||'OB';
@@ -2126,7 +2126,7 @@ pendingShotGroups.before=[emptyShot('H1')];pendingShotGroups.after=[emptyShot('M
 const tradeFormEl=$('#tradeForm');
 if(tradeFormEl){tradeFormEl.addEventListener('input',updateTradeCompletion);tradeFormEl.addEventListener('change',updateTradeCompletion);}
 
-$('#tradeForm').onsubmit=async e=>{e.preventDefault();if(cloudBusy)return; if(!cloudUser||!cloudReady||!sb){alert(appLang==='en'?'Wait for cloud connection and try again.':'Дочекайся підключення до хмари та спробуй ще раз.');return;} const submitBtn=e.target.querySelector('button[type=submit]');let o=Object.fromEntries(new FormData(e.target));o.r=+o.r;o.risk=+o.risk;
+$('#tradeForm').onsubmit=async e=>{e.preventDefault();const status=$('#saved');const submitBtn=e.target.querySelector('button[type=submit]');const en=appLang==='en';if(cloudBusy){status.textContent=en?'Cloud is busy. Try again.':'Хмара зайнята. Спробуй ще раз.';return;} try{ if(!cloudUser||!cloudReady||!sb){alert(appLang==='en'?'Wait for cloud connection and try again.':'Дочекайся підключення до хмари та спробуй ще раз.');return;} status.textContent=en?'Saving…':'Збереження…';if(submitBtn)submitBtn.disabled=true;let o=Object.fromEntries(new FormData(e.target));o.r=+o.r;o.risk=+o.risk;
 o.shotsBefore=pendingShotGroups.before.filter(x=>x.data||x.url).map(x=>({tf:x.tf,data:x.data||'',url:x.url||''}));
 o.shotsAfter=pendingShotGroups.after.filter(x=>x.data||x.url).map(x=>({tf:x.tf,data:x.data||'',url:x.url||''}));
 o.before=o.shotsBefore[0]?.data||o.shotsBefore[0]?.url||'';o.after=o.shotsAfter[0]?.data||o.shotsAfter[0]?.url||'';
@@ -2135,15 +2135,15 @@ let wasEditing=editingTradeIndex!==null&&trades[editingTradeIndex];
 const oldTrade=wasEditing||null;
 if(oldTrade)o.id=oldTrade.id;else o.id='Trade №'+(Math.max(0,...trades.map(t=>Number(String(t.id||'').match(/\d+$/)?.[0]||0)))+1);
 if(submitBtn)submitBtn.disabled=true;
-try{await persistTradeChanges([o],oldTrade?[oldTrade]:[]);}
-catch(err){console.error('Trade save failed',err);alert((appLang==='en'?'Trade not saved: ':'Угоду не збережено: ')+(err.message||String(err)));return;}
-finally{if(submitBtn)submitBtn.disabled=false;}
+await persistTradeChanges([o],oldTrade?[oldTrade]:[]);status.textContent=en?'Saved to cloud ✓':'Збережено в хмарі ✓';
 render();
 pendingShotGroups={before:[emptyShot('H1')],after:[emptyShot('M5')]};renderShotGroup('before');renderShotGroup('after');updateTradeCompletion();
 e.target.reset();setTodayDate();applyPreferences(true);
 $('#saved').textContent=wasEditing?'Зміни збережено ✓':'Збережено ✓';setTimeout(()=>$('#saved').textContent='',1500);
 if(wasEditing){finishTradeEditing();activateTab('journal')}
+}catch(err){console.error('Trade save failed',err);status.textContent=(en?'Save error: ':'Помилка збереження: ')+(err.message||String(err));alert(status.textContent);}finally{if(submitBtn)submitBtn.disabled=false;}
 };
+$('#tradeForm').addEventListener('invalid',e=>{const status=$('#saved');status.textContent=(appLang==='en'?'Check field: ':'Перевір поле: ')+e.target.name+' — '+e.target.validationMessage;},true);
 function downloadBlob(blob,name){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1200);
@@ -2295,11 +2295,11 @@ async function persistTradeChanges(changes,previous=[]){
   if(!cloudReady||!cloudUser||!sb||cloudBusy)throw new Error('Cloud connection unavailable or busy');
   const uid=cloudUser.id;cloudBusy=true;setAuthUI('Синхронізація…','busy');
   try{
-    const {data:rows,error}=await sb.from('trades').select('id,trade_data').eq('user_id',uid);
+    const {data:rows,error}=await sb.from('trades').select('id,trade_number:trade_data->>id').eq('user_id',uid);
     if(error)throw error;
     for(const t of changes){
       if(cloudUser?.id!==uid)throw new Error('Account changed');
-      const old=(rows||[]).find(r=>tradeKey(r.trade_data)===tradeKey(t));
+      const old=(rows||[]).find(r=>tradeKey({id:r.trade_number})===tradeKey(t));
       const expected=previous.some(p=>tradeKey(p)===tradeKey(t));
       if(old&&!expected)throw new Error('Trade number already exists; reload and try again');
       if(!old&&expected)throw new Error('Original trade missing; reload and try again');
