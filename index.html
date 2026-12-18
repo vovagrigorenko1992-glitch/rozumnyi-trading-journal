@@ -2312,7 +2312,19 @@ async function persistTradeChanges(changes,previous=[]){
     lastCloudSyncAt=new Date();setAuthUI(cloudUser.email||'Синхронізовано','ok');renderSettings();
   }catch(e){setAuthUI('Помилка синхронізації','err');throw e;}finally{cloudBusy=false;}
 }
-async function loadAccountData(){
+let accountLoadTask=null;
+function loadAccountData(){
+  const uid=cloudUser?.id;
+  if(!uid||!sb)return Promise.resolve();
+  if(accountLoadTask?.uid===uid)return accountLoadTask.promise;
+  if(cloudReady&&loadedAccountUid===uid)return Promise.resolve();
+  const task={uid};
+  accountLoadTask=task;
+  task.promise=loadAccountDataOnce().finally(()=>{if(accountLoadTask===task)accountLoadTask=null;});
+  return task.promise;
+}
+let loadedAccountUid=null;
+async function loadAccountDataOnce(){
   if(!cloudUser||!sb)return;
   const uid=cloudUser.id;
   cloudReady=false;setAuthUI('Завантаження…','busy');
@@ -2329,6 +2341,7 @@ async function loadAccountData(){
   saveUserCache();
   render();loadInstruments();loadEntryModels();
   cloudReady=true;
+  loadedAccountUid=uid;
   lastCloudSyncAt=new Date();
   setAuthUI(cloudUser.email||'Синхронізовано','ok');renderSettings();applyPreferences(false);
   if(appLang==='en') setTimeout(()=>{applyLanguage(document.body);translateCalculatorPage();},0);
@@ -2354,7 +2367,7 @@ function bindAuthModal(){document.getElementById('authClose')?.addEventListener(
 async function handleAuthButton(){
   if(cloudUser){
     try{await sb?.auth.signOut()}catch(e){console.error(e)}
-    cloudUser=null;cloudReady=false;setAuthUI('Локально');
+    cloudUser=null;loadedAccountUid=null;accountLoadTask=null;cloudReady=false;setAuthUI('Локально');
     trades=[];
     render();loadInstruments();loadEntryModels();
     return;
@@ -2454,11 +2467,12 @@ async function initAuth(){
     cloudUser=session?.user||null;
     setAuthUI(cloudUser?(cloudUser.email||'Увійшли'):'Локально',cloudUser?'ok':'');
     if(cloudUser&&cloudUser.id!==prev){
+      cloudReady=false;loadedAccountUid=null;trades=[];render();
       setTimeout(()=>loadAccountData().catch(e=>{
         console.error(e);setAuthUI('Помилка синхронізації');
       }),0);
     }
-    if(!cloudUser){cloudReady=false;trades=[];render();loadInstruments();loadEntryModels();}
+    if(!cloudUser){loadedAccountUid=null;accountLoadTask=null;cloudReady=false;trades=[];render();loadInstruments();loadEntryModels();}
   });
 
   try{
